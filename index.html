@@ -111,6 +111,46 @@ button{
   background:var(--강조연); border:1px solid var(--선);
   font-size:.95rem; word-break:keep-all; overflow-wrap:anywhere;
 }
+.고른것.빈것{background:var(--틀림연); color:var(--틀림);}
+
+/* ── 숫자 고르개 (밀개 + 하나씩 단추) ────── */
+.고르개값{font-size:1.15rem; font-weight:800; margin:0 0 10px;
+  word-break:keep-all; overflow-wrap:anywhere;}
+.고르개{display:flex; align-items:center; gap:8px; margin:0 0 10px;}
+.고르개이름{
+  flex:0 0 auto; min-width:2.5em; font-size:.9rem; color:var(--흐린글자);
+  word-break:keep-all;
+}
+.네모단추{
+  flex:0 0 auto; width:48px; min-height:48px; border-radius:12px;
+  background:var(--카드); border:1.5px solid var(--선);
+  font-size:1.45rem; font-weight:700; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.네모단추:active{transform:translateY(1px);}
+.네모단추[disabled]{opacity:.35;}
+/* 밀개는 min-width:0 이 있어야 좁은 화면에서 안 밀려난다 */
+.밀개{
+  flex:1 1 auto; min-width:0; height:48px; margin:0; padding:0;
+  background:none; -webkit-appearance:none; appearance:none;
+}
+.밀개:focus{outline:none;}
+.밀개:focus-visible{outline:2px solid var(--강조); outline-offset:2px;}
+.밀개::-webkit-slider-runnable-track{
+  height:8px; border-radius:99px; background:var(--연한칸); border:1px solid var(--선);
+}
+.밀개::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:32px; height:32px;
+  border-radius:50%; background:var(--강조); border:3px solid var(--카드);
+  box-shadow:var(--그림자); margin-top:-13px;
+}
+.밀개::-moz-range-track{
+  height:8px; border-radius:99px; background:var(--연한칸); border:1px solid var(--선);
+}
+.밀개::-moz-range-thumb{
+  width:32px; height:32px; border-radius:50%;
+  background:var(--강조); border:3px solid var(--카드);
+}
 
 /* ── 머리줄 (두 줄로 접힌다) ───────────── */
 .머리줄{
@@ -269,18 +309,45 @@ em{font-style:italic; font-weight:600;}
     <button class="단추 주" id="범-이어서" hidden></button>
 
     <div class="카드">
-      <h2>어느 과로 할까?</h2>
+      <h2>어느 과로 할까? <span class="흐림">여러 개 골라도 돼</span></h2>
       <div class="알약칸" id="범-과칸"></div>
+      <p class="흐림" id="범-과셈" style="margin:10px 0 0;"></p>
+      <div class="단추줄" style="margin:10px 0 0;">
+        <button class="단추 작게" id="범-과전부">전부 켜기</button>
+        <button class="단추 작게" id="범-과끄기">다 끄기</button>
+      </div>
     </div>
 
     <div class="카드" id="범-날카드" hidden>
-      <h2>며칟날로 할까?</h2>
-      <div class="알약칸" id="범-날칸"></div>
+      <h2>며칟날까지 할까? <span class="흐림">끝만 밀면 돼</span></h2>
+      <p class="고르개값" id="범-날값">1일 ~ 1일</p>
+      <div class="고르개">
+        <span class="고르개이름">시작</span>
+        <button class="네모단추" id="범-시작날내림" aria-label="시작 날 하루 줄이기">−</button>
+        <input class="밀개" id="범-시작날" type="range" min="1" max="1" step="1" value="1"
+               aria-label="시작 날">
+        <button class="네모단추" id="범-시작날올림" aria-label="시작 날 하루 늘리기">+</button>
+      </div>
+      <div class="고르개">
+        <span class="고르개이름">끝</span>
+        <button class="네모단추" id="범-끝날내림" aria-label="끝 날 하루 줄이기">−</button>
+        <input class="밀개" id="범-끝날" type="range" min="1" max="1" step="1" value="1"
+               aria-label="끝 날">
+        <button class="네모단추" id="범-끝날올림" aria-label="끝 날 하루 늘리기">+</button>
+      </div>
+      <button class="단추 작게" id="범-날전체">전체 (1일부터 끝까지)</button>
     </div>
 
     <div class="카드">
-      <h2>몇 개 낼까?</h2>
-      <div class="알약칸" id="범-개수칸"></div>
+      <h2>몇 개 낼까? <span class="흐림">10개부터 100개까지</span></h2>
+      <p class="고르개값" id="범-개수값">15개</p>
+      <div class="고르개">
+        <span class="고르개이름">개수</span>
+        <button class="네모단추" id="범-개수내림" aria-label="다섯 개 줄이기">−</button>
+        <input class="밀개" id="범-개수" type="range" min="10" max="100" step="5" value="15"
+               aria-label="낼 낱말 개수">
+        <button class="네모단추" id="범-개수올림" aria-label="다섯 개 늘리기">+</button>
+      </div>
     </div>
 
     <p class="고른것" id="범-고른것"></p>
@@ -556,6 +623,10 @@ em{font-style:italic; font-weight:600;}
   var 품사갈래별뜻 = {};   // "형용사|낱말" → [뜻…]
   var 갈래별뜻 = {};       // "낱말" → [뜻…]
   var 모든뜻 = [];
+  // 같은 철자가 여러 과에 나온다 (do·how·first … 151개). 그 낱말들의 뜻은 서로
+  // 오답으로 쓰면 안 된다 — 화면에 「do」 하나만 보이는데 보기에 뜻이 둘 다 있으면
+  // 어느 것을 골라야 하는지 알 길이 없다.
+  var 같은철자뜻 = {};     // "do" → {뜻:true, …}
   function 품사떼기(뜻){
     var 잡힌 = /^\(([^)]*)\)/.exec(String(뜻 || ""));
     return 잡힌 ? 잡힌[1] : "";
@@ -571,7 +642,10 @@ em{font-style:italic; font-weight:600;}
       과별날[과][날] = (과별날[과][날] || 0) + 1;
 
       var 뜻 = String(칸.한글뜻 || "").trim();
-      if (!뜻 || 본뜻[뜻]) continue;      // 같은 뜻은 한 번만 담는다
+      if (!뜻) continue;
+      var 철자 = String(칸.단어 || "").trim().toLowerCase();
+      (같은철자뜻[철자] = 같은철자뜻[철자] || {})[뜻] = true;
+      if (본뜻[뜻]) continue;             // 같은 뜻은 오답 묶음에 한 번만 담는다
       본뜻[뜻] = true;
       모든뜻.push(뜻);
       var 갈래 = String(칸.갈래 || "");
@@ -581,12 +655,6 @@ em{font-style:italic; font-weight:600;}
     }
     과이름들.sort();
   })();
-  function 그과의날들(과){
-    var 모음 = [];
-    for (var 날 in (과별날[과] || {})) 모음.push(Number(날));
-    모음.sort(function(a, b){ return a - b; });
-    return 모음;
-  }
   function 살아있는열쇠(열쇠){ return !!낱말찾기[열쇠]; }
 
   // ── 되돌아올 때까지의 날 수 (맞히면 길어지고 틀리면 이튿날) ──
@@ -707,42 +775,114 @@ em{font-style:italic; font-weight:600;}
   }
 
   // ── 범위 고르기 ────────────────────────────────────────────
-  var 개수눈금 = [10, 15, 20, 30, 0];      // 0 = 전부
-  var 고른과 = null, 고른날 = 0, 고른개수 = 15;
+  // 낼 낱말 개수는 10 부터 100 까지 다섯 걸음으로 고른다 (15 처럼 10 단위 사이도 고를 수 있다)
+  var 개수최소 = 10, 개수최대 = 100, 개수걸음 = 5;
+  // 과는 여러 개를 켜 둘 수 있다. 며칟날은 「시작 ~ 끝」 구간 하나로 고른다.
+  var 고른과들 = {}, 시작날 = 1, 끝날 = 0, 고른개수 = 15;   // 끝날 0 = 아직 안 잡혔다
+  // 끝 날을 손으로 옮긴 적이 없으면 끝은 늘 마지막 날에 붙어 다닌다 —
+  // 과를 더 켜서 날이 늘어났는데 끝이 옛 자리에 남아 낱말이 조용히 빠지는 것을 막는다.
+  var 끝을직접골랐나 = false;
+
+  function 켜진과들(){
+    var 모음 = [];
+    for (var 과 in 고른과들) if (고른과들[과]) 모음.push(과);
+    모음.sort();
+    return 모음;
+  }
+  // 켜진 과들 중 가장 큰 날 번호 (과마다 날 수가 달라 켜는 대로 달라진다)
+  function 최대날(){
+    var 큰것 = 0;
+    var 과들 = 켜진과들();
+    for (var i = 0; i < 과들.length; i++){
+      for (var 날 in (과별날[과들[i]] || {})){
+        if (Number(날) > 큰것) 큰것 = Number(날);
+      }
+    }
+    return 큰것;
+  }
+  // 과를 켜고 끄면 날 번호의 상한이 달라진다 — 구간을 그 안으로 당긴다
+  function 날구간맞추기(){
+    var 큰것 = 최대날();
+    if (큰것 === 0){ 시작날 = 1; 끝날 = 0; return; }
+    // 손으로 안 옮긴 끝은 마지막 날을 따라간다 (늘어날 때도, 줄어들 때도)
+    if (!끝을직접골랐나 || 끝날 < 1 || 끝날 > 큰것) 끝날 = 큰것;
+    if (시작날 < 1) 시작날 = 1;
+    if (시작날 > 큰것) 시작날 = 큰것;
+    if (시작날 > 끝날) 시작날 = 끝날;
+  }
+  function 개수당기기(값){
+    var 수 = Number(값);
+    if (!isFinite(수)) return 15;
+    if (수 <= 0) return 개수최대;              // 옛 「전부」(0)는 가장 많은 것으로 받는다
+    수 = Math.round(수 / 개수걸음) * 개수걸음;   // 걸음에 맞춰 붙인다
+    if (수 < 개수최소) 수 = 개수최소;
+    if (수 > 개수최대) 수 = 개수최대;
+    return 수;
+  }
+
   (function 지난번고른것읽기(){
     var 짐 = 짐읽기(열쇠_최근범위, null);
     if (!짐) return;
-    if (짐.과 && 과별날[짐.과]) 고른과 = 짐.과;
-    var 날 = Number(짐.day) || 0;
-    if (고른과 && (날 === 0 || (과별날[고른과] && 과별날[고른과][날]))) 고른날 = 날;
-    if (개수눈금.indexOf(Number(짐.개수)) >= 0) 고른개수 = Number(짐.개수);
+    // 여러 개를 담는 지금 형식과, 하나만 담던 옛 형식을 둘 다 읽는다
+    var 과목록 = [];
+    if (Array.isArray(짐.과들)) 과목록 = 짐.과들;
+    else if (짐.과) 과목록 = [짐.과];
+    for (var i = 0; i < 과목록.length; i++){
+      var 과 = String(과목록[i]);
+      if (과별날[과]) 고른과들[과] = true;
+    }
+    // 날은 구간으로만 읽는다. 옛 형식(날 하나·날 목록)은 조용히 기본값(1 ~ 끝)으로 받는다.
+    var 담긴시작 = Number(짐.시작날), 담긴끝 = Number(짐.끝날);
+    if (isFinite(담긴시작) && 담긴시작 >= 1) 시작날 = Math.floor(담긴시작);
+    if (isFinite(담긴끝) && 담긴끝 >= 1){
+      끝날 = Math.floor(담긴끝);
+      // 마지막 날에 붙여 두고 썼던 것이면 그 성질을 그대로 살린다
+      끝을직접골랐나 = (끝날 < 최대날());
+    }
+    날구간맞추기();
+    if (짐.개수 !== undefined && 짐.개수 !== null) 고른개수 = 개수당기기(짐.개수);
   })();
 
   function 범위열쇠들(){
-    if (!고른과) return [];
+    var 큰것 = 최대날();
     var 모음 = [];
+    if (큰것 === 0) return 모음;
     for (var i = 0; i < 낱말들.length; i++){
       var 칸 = 낱말들[i];
-      if (String(칸.챕터 || "(과 없음)") !== 고른과) continue;
-      if (고른날 !== 0 && (Number(칸.day) || 0) !== 고른날) continue;
+      if (!고른과들[String(칸.챕터 || "(과 없음)")]) continue;
+      var 날 = Number(칸.day) || 0;
+      if (날 < 시작날 || 날 > 끝날) continue;
       모음.push(낱말열쇠(칸));
     }
     return 모음;
   }
-  function 범위이름만들기(){
-    if (!고른과) return "";
-    return 고른과 + (고른날 === 0 ? " · 전체" : " · " + 고른날 + "일차");
+  // 넷 이상이면 줄여 쓴다 — 알약을 여러 개 켜면 이름이 화면을 넘어간다
+  function 목록줄이기(목록, 꼬리){
+    var 뒤 = 꼬리 || "";
+    if (목록.length === 0) return "";
+    if (목록.length <= 3) return 목록.join("·") + 뒤;
+    return 목록[0] + 뒤 + " 외 " + (목록.length - 1) + "개";
   }
-  function 개수말(개수){ return 개수 === 0 ? "전부" : (개수 + "개"); }
+  function 날구간말(){
+    if (최대날() === 0) return "";
+    return (시작날 === 끝날) ? (시작날 + "일") : (시작날 + "일 ~ " + 끝날 + "일");
+  }
+  function 범위이름만들기(){
+    var 과들 = 켜진과들();
+    if (과들.length === 0) return "";
+    return 목록줄이기(과들) + " · " + 날구간말();
+  }
 
-  function 알약만들기(담을칸, 목록, 지금값, 누르면){
+  function 알약만들기(담을칸, 목록, 켜졌나, 누르면){
     while (담을칸.firstChild) 담을칸.removeChild(담을칸.firstChild);
     for (var i = 0; i < 목록.length; i++){
       (function(하나){
+        var 켜짐 = !!켜졌나(하나.값);
         var 단추 = document.createElement("button");
         단추.type = "button";
-        단추.className = "알약" + (하나.값 === 지금값 ? " 고름" : "");
+        단추.className = "알약" + (켜짐 ? " 고름" : "");
         단추.textContent = 하나.글;
+        단추.setAttribute("aria-pressed", 켜짐 ? "true" : "false");
         단추.addEventListener("click", function(){ 누르면(하나.값); });
         담을칸.appendChild(단추);
       })(목록[i]);
@@ -777,58 +917,93 @@ em{font-style:italic; font-weight:600;}
       보이기(이어단추, false);
     }
 
-    // 과 알약
+    // 과 알약 — 눌러서 켜고 다시 눌러서 끈다
     var 과목록 = [];
     for (var i = 0; i < 과이름들.length; i++){
       과목록.push({ 값: 과이름들[i], 글: 과이름들[i] });
     }
-    알약만들기(찾기("범-과칸"), 과목록, 고른과, function(값){
-      고른과 = 값; 고른날 = 0; 범위화면그리기();
-    });
-
-    // 며칟날 알약 (고른 과에 실제로 있는 것만)
-    var 날카드 = 찾기("범-날카드");
-    if (고른과){
-      var 날들 = 그과의날들(고른과);
-      var 과전부 = 0;
-      for (var 세는날 in (과별날[고른과] || {})) 과전부 += 과별날[고른과][세는날];
-      var 날목록 = [{ 값:0, 글:"전체 (" + 과전부 + ")" }];
-      for (var k = 0; k < 날들.length; k++){
-        날목록.push({ 값: 날들[k], 글: 날들[k] + "일 (" + 과별날[고른과][날들[k]] + ")" });
-      }
-      알약만들기(찾기("범-날칸"), 날목록, 고른날, function(값){
-        고른날 = 값; 범위화면그리기();
+    알약만들기(찾기("범-과칸"), 과목록,
+      function(값){ return !!고른과들[값]; },
+      function(값){
+        if (고른과들[값]) delete 고른과들[값]; else 고른과들[값] = true;
+        날구간맞추기();
+        범위화면그리기();
       });
+    var 켜진과수 = 켜진과들().length;
+    글(찾기("범-과셈"), 켜진과수 === 0 ? "아직 안 골랐어."
+      : (켜진과수 + "개 켰어 — " + 목록줄이기(켜진과들())));
+
+    // 며칟날 구간 — 밀개의 상한은 켜진 과에 따라 달라진다
+    var 날카드 = 찾기("범-날카드");
+    var 큰것 = 최대날();
+    if (큰것 > 0){
+      날구간맞추기();
+      밀개맞추기("범-시작날", 1, 큰것, 시작날);
+      밀개맞추기("범-끝날", 1, 큰것, 끝날);
       보이기(날카드, true);
     } else {
       보이기(날카드, false);
     }
+    밀개맞추기("범-개수", 개수최소, 개수최대, 고른개수);
 
-    // 개수 알약
-    var 개수목록 = [];
-    for (var m = 0; m < 개수눈금.length; m++){
-      개수목록.push({ 값: 개수눈금[m], 글: 개수말(개수눈금[m]) });
+    값줄고치기();
+  }
+
+  function 밀개맞추기(아이디, 낮은것, 높은것, 지금값){
+    var 밀개 = 찾기(아이디);
+    if (!밀개) return;
+    밀개.min = String(낮은것);
+    밀개.max = String(높은것);
+    밀개.value = String(지금값);
+  }
+
+  // 밀개를 미는 동안 계속 불린다 — 알약을 다시 만들지 않고 숫자와 문장만 고친다
+  function 값줄고치기(){
+    var 큰것 = 최대날();
+    if (큰것 > 0){
+      글(찾기("범-날값"), 날구간말() + "  (" + 큰것 + "일까지 있어)");
+      var 시작밀개 = 찾기("범-시작날"), 끝밀개 = 찾기("범-끝날");
+      if (시작밀개) 시작밀개.value = String(시작날);
+      if (끝밀개) 끝밀개.value = String(끝날);
+      var 시작내림 = 찾기("범-시작날내림"), 시작올림 = 찾기("범-시작날올림");
+      if (시작내림) 시작내림.disabled = (시작날 <= 1);
+      if (시작올림) 시작올림.disabled = (시작날 >= 큰것);
+      var 끝내림 = 찾기("범-끝날내림"), 끝올림 = 찾기("범-끝날올림");
+      if (끝내림) 끝내림.disabled = (끝날 <= 1);
+      if (끝올림) 끝올림.disabled = (끝날 >= 큰것);
     }
-    알약만들기(찾기("범-개수칸"), 개수목록, 고른개수, function(값){
-      고른개수 = 값; 범위화면그리기();
-    });
+    글(찾기("범-개수값"), 고른개수 + "개");
+    var 개수밀개 = 찾기("범-개수");
+    if (개수밀개) 개수밀개.value = String(고른개수);
+    var 개수내림 = 찾기("범-개수내림"), 개수올림 = 찾기("범-개수올림");
+    if (개수내림) 개수내림.disabled = (고른개수 <= 개수최소);
+    if (개수올림) 개수올림.disabled = (고른개수 >= 개수최대);
 
-    // 고른 것 요약 · 시작 단추
+    // 고른 것 되짚기 · 시작 단추
     var 있는것 = 범위열쇠들().length;
-    var 낼것 = (고른개수 === 0) ? 있는것 : Math.min(고른개수, 있는것);
+    var 낼것 = Math.min(고른개수, 있는것);
+    var 고른것칸 = 찾기("범-고른것");
     var 시작단추 = 찾기("범-시작");
-    if (!고른과){
-      글(찾기("범-고른것"), "먼저 과를 골라 줘.");
+    if (고른것칸) 고른것칸.className = "고른것";
+    if (켜진과들().length === 0){
+      글(고른것칸, "먼저 과를 골라 줘. 여러 개 켜도 돼.");
       if (시작단추) 시작단추.disabled = true;
-    } else {
-      글(찾기("범-고른것"), 범위이름만들기() + " — 이 범위에 " + 있는것
-        + "개 있어. 받은 낱말 " + 낱말들.length + "개 중에 " + 낼것 + "개를 낼게.");
-      if (시작단추) 시작단추.disabled = (낼것 === 0);
+      return;
     }
+    if (있는것 === 0){
+      if (고른것칸) 고른것칸.className = "고른것 빈것";
+      글(고른것칸, 범위이름만들기() + " — 이 사이에는 낱말이 없어. 며칟날이나 과를 바꿔 봐.");
+      if (시작단추) 시작단추.disabled = true;
+      return;
+    }
+    글(고른것칸, 범위이름만들기() + " — 이 범위에 " + 있는것 + "개 있어. "
+      + (낼것 < 고른개수 ? (낼것 + "개 다 낼게.") : ("그중 " + 낼것 + "개를 낼게.")));
+    if (시작단추) 시작단추.disabled = false;
   }
 
   function 범위기억하기(){
-    짐쓰기(열쇠_최근범위, { 과: 고른과, day: 고른날, 개수: 고른개수 });
+    짐쓰기(열쇠_최근범위,
+      { 과들: 켜진과들(), 시작날: 시작날, 끝날: 끝날, 개수: 고른개수 });
   }
 
   // ── 방식 고르기 ────────────────────────────────────────────
@@ -874,17 +1049,15 @@ em{font-style:italic; font-weight:600;}
   }
 
   function 고른범위로시작하기(){
-    if (!고른과) return;
-    var 열쇠들 = 섞기(범위열쇠들());
-    if (고른개수 !== 0) 열쇠들 = 열쇠들.slice(0, 고른개수);
+    if (켜진과들().length === 0) return;
+    var 열쇠들 = 섞기(범위열쇠들()).slice(0, 고른개수);   // 있는 것이 적으면 있는 만큼만
     if (열쇠들.length === 0) return;
     범위기억하기();
     방식화면열기(열쇠들, 범위이름만들기());
   }
   function 다시볼것으로시작하기(){
-    var 열쇠들 = 다시볼열쇠들();
+    var 열쇠들 = 다시볼열쇠들().slice(0, 고른개수);
     if (열쇠들.length === 0) return;
-    if (고른개수 !== 0) 열쇠들 = 열쇠들.slice(0, 고른개수);
     방식화면열기(열쇠들, "다시 볼 낱말");
   }
 
@@ -1111,6 +1284,9 @@ em{font-style:italic; font-weight:600;}
     var 정답뜻 = String(정답칸.한글뜻 || "").trim();
     var 갈래 = String(정답칸.갈래 || "");
     var 쓴뜻 = {}; 쓴뜻[정답뜻] = true;
+    // 철자가 같은 다른 낱말의 뜻은 오답으로 쓰지 않는다 (둘 다 정답으로 보인다)
+    var 한철자뜻 = 같은철자뜻[String(정답칸.단어 || "").trim().toLowerCase()] || {};
+    for (var 그뜻 in 한철자뜻) 쓴뜻[그뜻] = true;
     var 고른것 = [];
 
     묶음에서집기(품사갈래별뜻[품사떼기(정답뜻) + "|" + 갈래], 쓴뜻, 고른것);
@@ -1384,6 +1560,58 @@ em{font-style:italic; font-weight:600;}
   잇기("범-다시볼것", 다시볼것으로시작하기);
   잇기("범-이어서", 이어서하기);
   잇기("범-시작", 고른범위로시작하기);
+  잇기("범-과전부", function(){
+    for (var i = 0; i < 과이름들.length; i++) 고른과들[과이름들[i]] = true;
+    날구간맞추기();
+    범위화면그리기();
+  });
+  잇기("범-과끄기", function(){
+    고른과들 = {};
+    시작날 = 1; 끝날 = 0;
+    범위화면그리기();
+  });
+  잇기("범-날전체", function(){
+    끝을직접골랐나 = false;      // 다시 마지막 날을 따라다니게 한다
+    시작날 = 1; 끝날 = 최대날();
+    값줄고치기();
+  });
+
+  // 며칟날·개수 고르개 — 밀어서 고르고, 하나씩 단추로 딱 맞춘다
+  function 시작날놓기(값){
+    var 큰것 = 최대날();
+    if (큰것 === 0) return;
+    시작날 = Math.min(Math.max(1, Math.round(값)), 큰것);
+    if (시작날 > 끝날) 끝날 = 시작날;      // 시작이 끝을 넘어가면 끝을 밀어 올린다
+    값줄고치기();
+  }
+  function 끝날놓기(값){
+    var 큰것 = 최대날();
+    if (큰것 === 0) return;
+    끝을직접골랐나 = true;
+    끝날 = Math.min(Math.max(1, Math.round(값)), 큰것);
+    if (끝날 < 시작날) 시작날 = 끝날;      // 끝이 시작보다 앞이면 시작을 당겨 내린다
+    값줄고치기();
+  }
+  function 개수놓기(값){
+    고른개수 = Math.min(Math.max(개수최소, Math.round(값 / 개수걸음) * 개수걸음), 개수최대);
+    값줄고치기();
+  }
+  function 밀개잇기(아이디, 놓기){
+    var 밀개 = 찾기(아이디);
+    if (!밀개) return;
+    var 할일 = function(){ 놓기(Number(밀개.value)); };
+    밀개.addEventListener("input", 할일);
+    밀개.addEventListener("change", 할일);
+  }
+  밀개잇기("범-시작날", 시작날놓기);
+  밀개잇기("범-끝날", 끝날놓기);
+  밀개잇기("범-개수", 개수놓기);
+  잇기("범-시작날내림", function(){ 시작날놓기(시작날 - 1); });
+  잇기("범-시작날올림", function(){ 시작날놓기(시작날 + 1); });
+  잇기("범-끝날내림", function(){ 끝날놓기(끝날 - 1); });
+  잇기("범-끝날올림", function(){ 끝날놓기(끝날 + 1); });
+  잇기("범-개수내림", function(){ 개수놓기(고른개수 - 개수걸음); });
+  잇기("범-개수올림", function(){ 개수놓기(고른개수 + 개수걸음); });
 
   잇기("방-외우기", function(){ 외우기열기(낼열쇠들, 낼범위이름, 0); });
   잇기("방-고르기", function(){ 판열기("고르기", 낼열쇠들, 낼범위이름); });
